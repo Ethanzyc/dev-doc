@@ -75,7 +75,7 @@ python3 scripts/check_artifacts.py --task-dir /path/to/dev-doc/tasks/feature --f
 ```mermaid
 flowchart TD
     P0[Phase 0: 需求归一化] --> Q{需求质量自检}
-    Q -->|低质量| ALIGN[★需求对齐节点<br/>流程图/原型 + 分诊/分轮待确认 + 用户确认]
+    Q -->|低质量| ALIGN[★需求对齐节点<br/>流程图/原型 + 分诊/队列逐个问 + 用户确认]
     Q -->|高质量| P1
     ALIGN --> P1
     P1[Phase 1: 需求驱动扫描<br/>+ 规范域动态发现] --> P2
@@ -127,7 +127,7 @@ flowchart TD
 
 - **上下文遗忘** → ① 上下文管理（只读边界内、按需加载）+ ④ 状态记忆（决策外置到 `plan.md`，反复回看）
 - **决策漂移** → ③ 执行编排（checkpoint 硬停 + Phase 3 探针提前暴露漏洞）+ ⑥ 约束恢复（最小切片，一处错只改一处）
-- **静默选择** → ⑤ 评估观测（问题清单强制暴露）+ ⑥ 约束恢复（反 AI 味 + 终审静默假设清零 + checkpoint 逐项确认禁打包）
+- **静默选择** → ⑤ 评估观测（问题清单强制暴露）+ ⑥ 约束恢复（反 AI 味 + 终审静默假设清零 + checkpoint 逐个提问禁打包）
 
 ### 借鉴成熟度
 
