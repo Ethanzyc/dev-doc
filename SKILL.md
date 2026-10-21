@@ -29,7 +29,7 @@ compatibility: 需支持 Agent Skills 的 CLI agent（Claude Code / Codex CLI / 
     │   ├── sql.md
     │   └── ...
     └── tasks/
-        └── <feature>/            # 每个需求一个目录，支持多任务并行
+        └── <feature>/            # 每个需求一个目录，支持多任务并行；feature 名默认从需求名称派生（中文可用）
             ├── requirement.md    # 需求归一化
             ├── plan.md           # 决策记录（含规范源声明）
             ├── prototype.html    # 低保真原型（仅交互类需求对齐时产出，一次性工具非交付物）
@@ -39,7 +39,7 @@ compatibility: 需支持 Agent Skills 的 CLI agent（Claude Code / Codex CLI / 
 
 **规范源模式按域判定**：Phase 1 扫描全部候选源，已覆盖域复用全部适用约定；缺条目才增量、缺域才从零发现，均写 `dev-doc/conventions/` 并经用户确认，不改团队源。可同时存在复用/增量/从零域，不强制新建 conventions；去重及冲突规则见 Phase 1.3。
 
-**建议**：把 `dev-doc/` 纳入 git。复用模式下约定源（如 `.claude/rules/`）天然团队共享；从零模式下 `dev-doc/conventions/` 越用越全。`tasks/<feature>/` 下的 requirement.md / plan.md 是过程产物，但保留可追溯决策。
+**建议**：把 `dev-doc/` 纳入 git，中文任务目录名建议配 `git config core.quotepath false`（避免 status 显示八进制转义）。复用模式下约定源（如 `.claude/rules/`）天然团队共享；从零模式下 `dev-doc/conventions/` 越用越全。`tasks/<feature>/` 下的 requirement.md / plan.md 是过程产物，但保留可追溯决策。
 
 ---
 
@@ -47,7 +47,7 @@ compatibility: 需支持 Agent Skills 的 CLI agent（Claude Code / Codex CLI / 
 
 激活本 skill 后，**第一步是确定要处理的任务**：
 
-1. 向用户索取 feature 名（如 `voucher-rule`）和需求描述
+1. 向用户索取需求描述（用户已给 feature 名则沿用）；未给时按下方「feature 名派生规则」从需求名称派生默认名，连同目录副作用一并告知用户，可当场改，未改即采用
 2. 检查 `dev-doc/tasks/<feature>/` 是否存在
    - 不存在 → 创建该目录，开始新任务
    - 存在 → 询问用户"继续这个任务还是新建"
@@ -57,6 +57,14 @@ compatibility: 需支持 Agent Skills 的 CLI agent（Claude Code / Codex CLI / 
        - **产物证据复核**：加载 [`references/artifact-checks.md`](references/artifact-checks.md)，显式指定 task-dir 与 feature 运行只读检查；核实已生成/已检查/已交付声明对应的文件、版本及实际依据。旧格式或工具不可用记「未检查/未执行」，不据此推断通过，也不自动覆盖产物或迁移记录。
      - 选「新建」→ 换一个 feature 名重新建目录
 3. 后续所有任务产物都落在 `dev-doc/tasks/<feature>/` 下（共享规范增量仍在 `dev-doc/conventions/`）
+
+**feature 名派生规则**——目录名是冻结的任务标识符，不是需求展示名（需求全名维护在 `requirement.md` 标题）：
+
+- 取需求名称的核心名词短语（建议 ≤ 16 字符），不取整句；中文目录名可直接用——现代文件系统、git 及本 skill 的校验脚本均按 UTF-8 处理
+- 净化：ASCII `/ \ : * ? " < > |`、控制字符、空格替换为 `-`，去首尾空格和句点；全角标点合法可保留；统一 Unicode NFC（防 macOS/Linux 归一化差异）
+- 创建后目录名冻结：Phase 0 对齐修订需求名时不迁移目录；确需换名由用户明确提出，按新名重建任务
+- 与已有任务目录撞名时加短后缀区分（如 `-2`）
+- 后续产物路径一律以此目录名为准（plan.md 建立后从「任务元信息」的 feature 字段复制），不重新从需求名生成
 
 ### 进度与 checkpoint 记录（贯穿全流程）
 
@@ -87,7 +95,7 @@ compatibility: 需支持 Agent Skills 的 CLI agent（Claude Code / Codex CLI / 
 结构：
 
 ```markdown
-# 需求：<feature-name>
+# 需求：<需求名称>
 
 ## 需求来源
 - 来源：PRD / 口述 / Issue / 无（需补充）
@@ -302,6 +310,7 @@ Phase 0 的 `requirement.md` 有"数据量线索"字段，但**代码扫描得�
 
 ## 任务元信息
 - 创建时间：YYYY-MM-DD
+- feature：<任务目录名，从需求名称派生后冻结>
 - 状态：进行中
 - 主方案：未生成
 - Mermaid 自检：未执行
